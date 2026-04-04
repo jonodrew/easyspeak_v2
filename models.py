@@ -45,6 +45,8 @@ class SiteRole(db.Model):
 
 class ClubRole(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    name: Mapped[str]
+    description: Mapped[str] = mapped_column(Text)
 
 
 class Club(db.Model):
