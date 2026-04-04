@@ -1,23 +1,63 @@
 from flask_login import UserMixin
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from extensions import db
 
 
 class User(UserMixin, db.Model):
-    pass
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(unique=True)
+    email: Mapped[str]
+    name: Mapped[str]
+    type: Mapped[str]
+
+    __mapper_args__ = {"polymorphic_identity": "user", "polymorphic_on": "type"}
 
 
-class Role(db.Model):
-    pass
+class Member(User):
+    id: Mapped[int] = mapped_column(ForeignKey("user.id"), primary_key=True)
+    club_roles: Mapped[list[ClubRole]] = relationship(
+        "ClubRole", back_populates="member"
+    )
+
+    __mapper_args__ = {
+        "polymorphic_identity": "member",
+    }
+
+
+class WebUser(User):
+    id: Mapped[int] = mapped_column(ForeignKey("user.id"), primary_key=True)
+    site_roles: Mapped[list[SiteRole]] = relationship(
+        "SiteRole", back_populates="web_user"
+    )
+
+    __mapper_args__ = {
+        "polymorphic_identity": "web_user",
+    }
+
+
+class SiteRole(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+
+class ClubRole(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+
+class Club(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    meetings = relationship("Meeting")
 
 
 class Meeting(db.Model):
-    pass
+    id = db.Column(db.Integer, primary_key=True)
+    club = relationship("Club")
 
 
 class Speech(db.Model):
-    pass
+    id = db.Column(db.Integer, primary_key=True)
 
 
 class Workbook(db.Model):
-    pass
+    id = db.Column(db.Integer, primary_key=True)
