@@ -120,6 +120,11 @@ class MemberSpeech(db.Model):
 
 class Pathway(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    name: Mapped[str]
+    description: Mapped[str] = mapped_column(Text)
+
+    created: Mapped[datetime] = mapped_column(default=datetime.now)
+    withdrawn: Mapped[datetime] = mapped_column(nullable=True)
 
 
 class MemberPathway(db.Model):
