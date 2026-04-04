@@ -94,8 +94,8 @@ class Speech(db.Model):
     # workbook = relationship("Workbook", back_populates="speeches")
 
 
-class Workbook(db.Model):
+class Pathway(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
-    # member_id = mapped_column(ForeignKey("member.id"))
-    # member = relationship("Member", back_populates="workbooks")
+    member_id = mapped_column(ForeignKey("member.id", name="fk_member_id"))
+    member = relationship("Member", back_populates="pathways")
