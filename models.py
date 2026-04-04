@@ -55,6 +55,23 @@ class Meeting(db.Model):
     club = relationship("Club")
 
 
+class MeetingRole(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name: Mapped[str]
+
+
+class MeetingAssignment(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    meeting = relationship("Meeting")
+    meeting_id = mapped_column(ForeignKey("meeting.id"))
+
+    member = relationship("Member")
+    member_id = mapped_column(ForeignKey("member.id"))
+
+    role = relationship("MeetingRole")
+    role_id = mapped_column(ForeignKey("meeting_role.id"))
+
+
 class Speech(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
