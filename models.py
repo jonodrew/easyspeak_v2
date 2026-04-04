@@ -1,7 +1,8 @@
 from datetime import datetime
 
 from flask_login import UserMixin
-from sqlalchemy import ForeignKey, Text
+from sqlalchemy import ForeignKey, Text, and_
+from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from extensions import db
@@ -54,6 +55,43 @@ class Club(db.Model):
     name: Mapped[str]
     description: Mapped[str] = mapped_column(Text)
     founded: Mapped[datetime]
+
+    leadership_team: Mapped[list[ClubLeadership]] = relationship()
+
+    # hybrid property: allows query filtering at the database level
+    @hybrid_property
+    def current_leadership_team(self):
+        return [
+            assignment
+            for assignment in self.leadership_assignments
+            if assignment.end_date is None and assignment.start_date <= datetime.now()
+        ]
+
+    @current_leadership_team.expression
+    def current_leadership_team(cls):  # noqa: N805
+        from sqlalchemy import select
+
+        # returns a correlated subquery (SQL-level)
+        return (
+            select(ClubLeadership)
+            .where(
+                and_(
+                    ClubLeadership.club_id == cls.id, ClubLeadership.end_date.is_(None)
+                )
+            )
+            .correlate(cls)
+        )
+
+
+class ClubLeadership(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    club_id: Mapped[int] = mapped_column(ForeignKey("club.id"))
+    member_id: Mapped[int] = mapped_column(ForeignKey("member.id", name="fk_member_id"))
+    role_id: Mapped[int] = mapped_column(ForeignKey("club_role.id"))
+
+    began_role: Mapped[datetime]
+    ended_role: Mapped[datetime] = mapped_column(nullable=True)
 
 
 class ClubMembership(db.Model):
