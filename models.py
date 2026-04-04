@@ -87,11 +87,15 @@ class MeetingAssignment(db.Model):
     role_id = mapped_column(ForeignKey("meeting_role.id"))
 
 
-class Speech(db.Model):
+class SpeechTemplate(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    title: Mapped[str]
+    description: Mapped[str] = mapped_column(Text)
+    min_duration: Mapped[int] = mapped_column(default=5)
+    max_duration: Mapped[int] = mapped_column(default=7)
 
-    workbook_id = mapped_column(ForeignKey("pathway.id", name="fk_pathway_id"))
-    workbook = relationship("Pathway", back_populates="speeches")
+    pathway_id = mapped_column(ForeignKey("pathway.id", name="fk_pathway_id"))
+    pathway = relationship("Pathway", back_populates="speeches")
 
 
 class Pathway(db.Model):
