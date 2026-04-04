@@ -121,5 +121,12 @@ class MemberSpeech(db.Model):
 class Pathway(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
+
+class MemberPathway(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
     member_id = mapped_column(ForeignKey("member.id", name="fk_member_id"))
-    member = relationship("Member", back_populates="pathways")
+    pathway_id = mapped_column(ForeignKey("pathway.id", name="fk_pathway_id"))
+
+    pathway_started: Mapped[datetime]
+    pathway_completed: Mapped[datetime] = mapped_column(nullable=True)
