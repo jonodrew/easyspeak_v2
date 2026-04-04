@@ -98,6 +98,26 @@ class SpeechTemplate(db.Model):
     pathway = relationship("Pathway", back_populates="speeches")
 
 
+class MemberSpeech(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title: Mapped[str]
+    duration: Mapped[float]
+
+    member_id = mapped_column(ForeignKey("member.id", name="fk_member_id"))
+    member = relationship("Member", back_populates="speeches")
+
+    evaluator_id = mapped_column(ForeignKey("member.id", name="fk_evaluator_id"))
+    evaluator = relationship("Member", back_populates="evaluated_speeches")
+
+    meeting_id = mapped_column(ForeignKey("meeting.id", name="fk_meeting_id"))
+    meeting = relationship("Meeting", back_populates="meeting_speeches")
+
+    speech_template_id = mapped_column(
+        ForeignKey("speech_template.id", name="fk_speech_template_id")
+    )
+    speech_template: Mapped[SpeechTemplate] = relationship()
+
+
 class Pathway(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
