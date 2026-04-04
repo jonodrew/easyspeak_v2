@@ -1,5 +1,7 @@
+from datetime import datetime
+
 from flask_login import UserMixin
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from extensions import db
@@ -47,12 +49,25 @@ class ClubRole(db.Model):
 
 class Club(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    meetings = relationship("Meeting")
+    name: Mapped[str]
+    description: Mapped[str] = mapped_column(Text)
+    founded: Mapped[datetime]
+
+
+# class ClubMembership(db.Model):
+#     id = db.Column(db.Integer, primary_key=True)
+#
+#     club_id: Mapped[int] = mapped_column(ForeignKey("club.id"))
+#
+#     members = relationship("Member")
+#     member_id = mapped_column(ForeignKey("member.id"))
 
 
 class Meeting(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    club = relationship("Club")
+
+    club_id = mapped_column(ForeignKey("club.id", name="fk_club_id"))
+    club = relationship("Club", back_populates="meetings")
 
 
 class MeetingRole(db.Model):
