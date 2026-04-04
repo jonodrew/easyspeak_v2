@@ -54,13 +54,13 @@ class Club(db.Model):
     founded: Mapped[datetime]
 
 
-# class ClubMembership(db.Model):
-#     id = db.Column(db.Integer, primary_key=True)
-#
-#     club_id: Mapped[int] = mapped_column(ForeignKey("club.id"))
-#
-#     members = relationship("Member")
-#     member_id = mapped_column(ForeignKey("member.id"))
+class ClubMembership(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    joined: Mapped[datetime]
+    left: Mapped[datetime]
+
+    club_id: Mapped[int] = mapped_column(ForeignKey("club.id"))
+    member_id: Mapped[int] = mapped_column(ForeignKey("member.id", name="fk_member_id"))
 
 
 class Meeting(db.Model):
@@ -90,6 +90,12 @@ class MeetingAssignment(db.Model):
 class Speech(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
+    # workbook_id = mapped_column(ForeignKey("workbook.id"))
+    # workbook = relationship("Workbook", back_populates="speeches")
+
 
 class Workbook(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+
+    # member_id = mapped_column(ForeignKey("member.id"))
+    # member = relationship("Member", back_populates="workbooks")
