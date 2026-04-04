@@ -2,7 +2,7 @@ import secrets
 
 from flask import Flask
 
-from extensions import db, login_manager
+from extensions import db, login_manager, migrate
 from models import User
 
 
@@ -11,6 +11,7 @@ def create_app():
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///app.db"
     app.config["SECRET_KEY"] = secrets.token_hex(32)
     db.init_app(app)
+    migrate.init_app(app, db)
     login_manager.init_app(app)
 
     @login_manager.user_loader
