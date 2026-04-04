@@ -90,8 +90,8 @@ class MeetingAssignment(db.Model):
 class Speech(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
-    # workbook_id = mapped_column(ForeignKey("workbook.id"))
-    # workbook = relationship("Workbook", back_populates="speeches")
+    workbook_id = mapped_column(ForeignKey("pathway.id", name="fk_pathway_id"))
+    workbook = relationship("Pathway", back_populates="speeches")
 
 
 class Pathway(db.Model):
