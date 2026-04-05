@@ -14,13 +14,13 @@ def create_app():
     migrate.init_app(app, db)
     login_manager.init_app(app)
 
+    from main import main_bp
+
+    app.register_blueprint(main_bp)
+
     @login_manager.user_loader
     def load_user(user_id: str) -> User:
         return db.session.get(User, int(user_id))
-
-    @app.route("/")
-    def hello_world():
-        return "Hello World!"
 
     @app.shell_context_processor
     def make_shell_context():
