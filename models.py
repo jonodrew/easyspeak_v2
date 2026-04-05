@@ -20,9 +20,6 @@ class User(UserMixin, db.Model):
 
 class Member(User):
     id: Mapped[int] = mapped_column(ForeignKey("user.id"), primary_key=True)
-    club_roles: Mapped[list[ClubRole]] = relationship(
-        "ClubRole", back_populates="member"
-    )
 
     __mapper_args__ = {
         "polymorphic_identity": "member",
@@ -31,9 +28,6 @@ class Member(User):
 
 class WebUser(User):
     id: Mapped[int] = mapped_column(ForeignKey("user.id"), primary_key=True)
-    site_roles: Mapped[list[SiteRole]] = relationship(
-        "SiteRole", back_populates="web_user"
-    )
 
     __mapper_args__ = {
         "polymorphic_identity": "web_user",
@@ -107,7 +101,7 @@ class Meeting(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
     club_id = mapped_column(ForeignKey("club.id", name="fk_club_id"))
-    club = relationship("Club", back_populates="meetings")
+    club = relationship("Club", backref="meetings")
 
 
 class MeetingRole(db.Model):
@@ -135,7 +129,7 @@ class SpeechTemplate(db.Model):
     max_duration: Mapped[int] = mapped_column(default=7)
 
     pathway_id = mapped_column(ForeignKey("pathway.id", name="fk_pathway_id"))
-    pathway = relationship("Pathway", back_populates="speeches")
+    pathway = relationship("Pathway", backref="speeches")
 
 
 class MemberSpeech(db.Model):
@@ -144,13 +138,15 @@ class MemberSpeech(db.Model):
     duration: Mapped[float]
 
     member_id = mapped_column(ForeignKey("member.id", name="fk_member_id"))
-    member = relationship("Member", back_populates="speeches")
+    member = relationship("Member", backref="speeches", foreign_keys=[member_id])
 
     evaluator_id = mapped_column(ForeignKey("member.id", name="fk_evaluator_id"))
-    evaluator = relationship("Member", back_populates="evaluated_speeches")
+    evaluator = relationship(
+        "Member", backref="evaluated_speeches", foreign_keys=[evaluator_id]
+    )
 
     meeting_id = mapped_column(ForeignKey("meeting.id", name="fk_meeting_id"))
-    meeting = relationship("Meeting", back_populates="meeting_speeches")
+    meeting = relationship("Meeting", backref="meeting_speeches")
 
     speech_template_id = mapped_column(
         ForeignKey("speech_template.id", name="fk_speech_template_id")
