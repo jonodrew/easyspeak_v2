@@ -1,6 +1,11 @@
+## Database design
+
+The current database design is as follows:
+
 ```mermaid
 classDiagram
 direction BT
+
 class club {
    varchar name
    text description
@@ -78,13 +83,6 @@ class speech_template {
    integer pathway_id
    integer id
 }
-class sqlite_master {
-   text type
-   text name
-   text tbl_name
-   int rootpage
-   text sql
-}
 class user {
    varchar username
    varchar email
@@ -96,22 +94,24 @@ class web_user {
    integer id
 }
 
-club_leadership  -->  club : club_id:id
-club_leadership  -->  club_role : role_id:id
-club_leadership  -->  member : member_id:id
-club_membership  -->  club : club_id:id
-club_membership  -->  member : member_id:id
-meeting  -->  club : club_id:id
-meeting_assignment  -->  meeting : meeting_id:id
-meeting_assignment  -->  meeting_role : role_id:id
-meeting_assignment  -->  member : member_id:id
+club_leadership  -->  club : club_id
+club_leadership  -->  club_role : role_id
+club_leadership  -->  member : member_id
+club_membership  -->  club : club_id
+club_membership  -->  member : member_id
+meeting  -->  club : club_id
+meeting_assignment  -->  meeting : meeting_id
+meeting_assignment  -->  meeting_role : role_id
+meeting_assignment  -->  member : member_id
 member  -->  user : id
-member_pathway  -->  member : member_id:id
-member_pathway  -->  pathway : pathway_id:id
-member_speech  -->  meeting : meeting_id:id
-member_speech  -->  member : evaluator_id:id
-member_speech  -->  member : member_id:id
-member_speech  -->  speech_template : speech_template_id:id
-speech_template  -->  pathway : pathway_id:id
+member_pathway  -->  member : member_id
+member_pathway  -->  pathway : pathway_id
+member_speech  -->  meeting : meeting_id
+member_speech  -->  member : evaluator_id
+member_speech  -->  member : member_id
+member_speech  -->  speech_template : speech_template_id
+speech_template  -->  pathway : pathway_id
 web_user  -->  user : id
 ```
+
+It's designed for flexibility and extensibility.
